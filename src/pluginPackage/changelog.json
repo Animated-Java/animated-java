@@ -980,21 +980,43 @@
 	"1.12.0": {
 		"title": "v1.12.0",
 		"author": "Titus Evans (SnaveSutit)",
-		"date": "2026-11-07",
+		"date": "2026-11-30",
 		"categories": [
 			{
 				"title": "Changes",
 				"list": [
 					"[BREAKING] Repeating function keyframes now count their Frequency from the keyframe's own frame instead of the start of the animation. A keyframe on frame 3 repeating every 5 frames now runs on 3, 8, 13 instead of 3, 5, 10.",
-					"Added a Duration option to repeating function keyframes, to stop repeating after a set number of ticks. Leave it at 0 to repeat until the next function keyframe or the end of the animation, like before.",
-					"Repeating function keyframes now show a bar on the timeline marking every repeat, with a yellow stop where the next keyframe cuts them short. The Keyframe panel shows how many times it runs, and warns when it's cut short or runs past the end of the animation.",
-					"Function keyframes on a looping animation that repeat from the first frame no longer also run on the last frame, which played in the same tick as the first."
+					"Added a Duration option to repeating function keyframes.",
+					"Added a duration indicator to repeating function keyframes.",
+					"Animated Java now requires Blockbench 5.2.3 or newer.",
+
+					"Added Blueprint Collections, which let you configure and export a set of Blueprints all at once without having to open them individually.",
+					"Added Permutation Sets, for making recolored versions of textures with Minecraft's paletted permutations.",
+					"Added a Permutation panel for editing a Permutation Set's colors in Paint mode.",
+					"Text Display previews now support TTF fonts from resource packs.",
+					"Added a global `animated_java:global/as_root` function.",
+
+					"Exported data packs now use much less tick time per rig.",
+					"Added a `Bone Group Size` option to the Rig page of Blueprint Settings, to speed up rigs with many bones.",
+					"Re-exporting now only rewrites files that changed.",
+					"Exports now fail with an error when an item model uses textures from an atlas other than blocks."
 				]
 			},
 			{
 				"title": "Fixes",
 				"list": [
-					"Fixed the Repeat option doing nothing on function keyframes in the Effects row."
+					"Function keyframes on a looping animation that repeat from the first frame no longer run twice on the \"loop frame\".",
+					"Fixed the Repeat option doing nothing on function keyframes in the Effects row.",
+					"Fixed IK chains not exporting.",
+					"Fixed bones with global rotation exporting with the wrong rotation.",
+					"Fixed Interactions being left behind on rigs without Locators or Cameras.",
+					"Fixed Block Displays using the old blockstate format on Minecraft 26.3. ([#537](https://github.com/Animated-Java/animated-java/issues/537))",
+					"Fixed Minecraft 26.3's assets failing to load.",
+					"Fixed `.zip` exports failing when a file is over 160KB.",
+					"Fixed packs first exported for an older version failing to load on Minecraft 1.21.9 and newer.",
+					"Fixed a crash when converting a model to a Blueprint.",
+					"Fixed edits to textures linked from a resource pack not saving.",
+					"Fixed Blueprints showing unsaved changes right after opening."
 				]
 			}
 		]
