@@ -44,9 +44,17 @@ function getMainPreview() {
 	return Preview.all.find(p => p.id === 'main')
 }
 
-/** Nulls that drive an IK chain. */
-function getIKNulls() {
-	return NullObject.all.filter(nullObject => nullObject.ik_target)
+/**
+ * Nulls that drive an IK chain, in the order Blockbench solves them when the
+ * helper exists. `NullObjectAnimator.sortByIKDependencies` (Blockbench 5.2.4+)
+ * Older Blockbench versions keep `NullObject.all` order.
+ */
+function getIKNulls(): NullObject[] {
+	const nulls = NullObject.all.filter(nullObject => nullObject.ik_target)
+	const animator = NullObjectAnimator as typeof NullObjectAnimator & {
+		sortByIKDependencies?(nullObjects: NullObject[]): NullObject[]
+	}
+	return animator.sortByIKDependencies ? animator.sortByIKDependencies(nulls) : nulls
 }
 
 /**
