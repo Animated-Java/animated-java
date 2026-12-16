@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2020-2026 Titus Evans
+// This file is part of Animated Java, licensed under the GNU AGPL v3 or later.
+// See the LICENSE file in the repository root for the full text.
+
 /**
  * The last pack formats that use `pack_format` and `supported_formats`. Packs for newer formats
  * (1.21.9+) declare `min_format` and `max_format` instead, and fail to load if they still declare

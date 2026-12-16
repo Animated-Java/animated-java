@@ -80,7 +80,8 @@
 		"test:unit": "jest --config jest.unit.config.mjs",
 		"test:only": "jest",
 		"check-formatting": "prettier . --check",
-		"lint": "eslint . --max-warnings=0 --no-warn-ignored"
+		"lint": "eslint . --max-warnings=0 --no-warn-ignored && bun .scripts/licenseHeaders.ts",
+		"license:fix": "bun .scripts/licenseHeaders.ts --fix"
 	},
 	"devDependencies": {
 		"@jest/globals": "^30.5.1",

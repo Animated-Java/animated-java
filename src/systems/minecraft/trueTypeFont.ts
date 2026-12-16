@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2020-2026 Titus Evans
+// This file is part of Animated Java, licensed under the GNU AGPL v3 or later.
+// See the LICENSE file in the repository root for the full text.
+
 // Reads the parts of a TrueType / OpenType file the `ttf` font provider needs:
 // which code points it maps, its outline format and its vertical metrics.
 // Pure (no host globals), so it can be unit tested in plain Node.

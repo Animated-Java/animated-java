@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2020-2026 Titus Evans
+// This file is part of Animated Java, licensed under the GNU AGPL v3 or later.
+// See the LICENSE file in the repository root for the full text.
+
 // This is a big mess to reduce recursion
 export type SplitString<String extends string, Splitter extends string = ''> = Splitter extends ''
 	? String extends `${infer C1}${infer C2}${infer C3}${infer C4}${infer C5}${infer Rest}`

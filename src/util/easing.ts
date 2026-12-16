@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2020-2026 Titus Evans
+// This file is part of Animated Java, licensed under the GNU AGPL v3 or later.
+// See the LICENSE file in the repository root for the full text.
+// Portions of this file are third-party code under the MIT license; see the notices below.
+
 // The MIT license notice below applies to the function findIntervalBorderIndex
 /* The MIT License (MIT)
 

@@ -1,8 +1,14 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2020-2026 Titus Evans
+// This file is part of Animated Java, licensed under the GNU AGPL v3 or later.
+// See the LICENSE file in the repository root for the full text.
+
 import { registerDeletableHandlerPatch } from 'blockbench-patch-manager'
 import AnimatedJavaIcon from '../assets/animated_java_icon.svg'
 import { openAboutDialog } from '../dialogs/about/about'
 import { openBlueprintSettings } from '../dialogs/blueprintSettings/blueprintSettings'
 import { openChangelogDialog } from '../dialogs/changelog/changelog'
+import { openFontBrowserDialog } from '../dialogs/fontBrowser/fontBrowser'
 import { CollectionError, getLinkedCollection, getLinkedCollectionPath } from '../collections'
 import { COLLECTION_EXTENSION } from '../collections/collectionFile'
 import { exportCollection } from '../collections/exportCollection'

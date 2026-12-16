@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2020-2026 Titus Evans
+// This file is part of Animated Java, licensed under the GNU AGPL v3 or later.
+// See the LICENSE file in the repository root for the full text.
+
 /**
  * Paint mode for Permutation Sets: painting a recolor paints its base in key colors, the color
  * picker reads what's shown, recolors update during a stroke, and a colorway can be previewed on

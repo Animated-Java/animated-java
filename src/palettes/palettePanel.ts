@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2020-2026 Titus Evans
+// This file is part of Animated Java, licensed under the GNU AGPL v3 or later.
+// See the LICENSE file in the repository root for the full text.
+
 /**
  * Palette panel actions: load a Permutation Set's key or palette into Blockbench's palette, and
  * save Blockbench's palette into a set as a permutation.
