@@ -244,6 +244,20 @@ const EXPORT_COLLECTION = registerDeletableHandlerPatch({
 	},
 })
 
+const OPEN_FONT_BROWSER = registerDeletableHandlerPatch({
+	id: 'animated_java:action/font-browser',
+	create() {
+		return new Blockbench.Action(`animated_java:action/font-browser`, {
+			icon: 'text_fields',
+			category: 'animated_java',
+			name: translate('action.open_font_browser.name'),
+			click() {
+				void openFontBrowserDialog()
+			},
+		})
+	},
+})
+
 const OPEN_BLUEPRINT_SETTINGS = registerDeletableHandlerPatch({
 	id: 'animated_java:action/blueprint-settings',
 	create() {
@@ -321,6 +335,7 @@ registerDeletableHandlerPatch({
 		`animated_java:action/export-collection-debug`,
 		`animated_java:action/export-collection`,
 		`animated_java:action/blueprint-settings`,
+		`animated_java:action/font-browser`,
 		`animated_java:action/extract`,
 		`animated_java:action/export-debug`,
 		`animated_java:action/export`,
@@ -351,6 +366,7 @@ registerDeletableHandlerPatch({
 				},
 				SEPARATOR_B,
 				OPEN_BLUEPRINT_SETTINGS.get()!,
+				OPEN_FONT_BROWSER.get()!,
 				{
 					id: 'animated_java:submenu/extract',
 					name: translate('action.extract.name'),

@@ -162,30 +162,54 @@ export async function getAllJSONAssets(versionId: string, assetPath: string): Pr
 }
 // endregion
 
-async function downloadFile(url: string, savePath: string) {
-	const response = await ky(url, {
-		method: 'GET',
-		onDownloadProgress(progress) {
-			Blockbench.setStatusBarText('Downloading Minecraft Assets...')
-			Blockbench.setProgress(progress.percent)
-		},
-	})
+type DownloadProgressListener = (percent: number | undefined) => void
+const DOWNLOAD_PROGRESS_LISTENERS = new Set<DownloadProgressListener>()
 
-	setTimeout(() => {
-		Blockbench.setStatusBarText()
-		Blockbench.setProgress(0, 0)
-	}, 5000)
-
-	if (!response.ok) {
-		throw new Error(`Failed to download file from ${url}: ${response.statusText}`)
+/**
+ * Calls `listener` with the client jar download's progress (0-1) as it advances,
+ * then with `undefined` once it ends. Returns an unsubscribe function.
+ */
+export function onDownloadProgress(listener: DownloadProgressListener) {
+	DOWNLOAD_PROGRESS_LISTENERS.add(listener)
+	return () => {
+		DOWNLOAD_PROGRESS_LISTENERS.delete(listener)
 	}
+}
 
-	const data = new Uint8Array(await response.arrayBuffer())
+function notifyDownloadProgress(percent: number | undefined) {
+	for (const listener of DOWNLOAD_PROGRESS_LISTENERS) listener(percent)
+}
 
-	const { mkdir, writeFile } = getFsModule().promises
+async function downloadFile(url: string, savePath: string) {
+	notifyDownloadProgress(0)
+	try {
+		const response = await ky(url, {
+			method: 'GET',
+			onDownloadProgress(progress) {
+				Blockbench.setStatusBarText('Downloading Minecraft Assets...')
+				Blockbench.setProgress(progress.percent)
+				notifyDownloadProgress(progress.percent)
+			},
+		})
 
-	await mkdir(dirname(savePath), { recursive: true })
-	await writeFile(savePath, data)
+		setTimeout(() => {
+			Blockbench.setStatusBarText()
+			Blockbench.setProgress(0, 0)
+		}, 5000)
+
+		if (!response.ok) {
+			throw new Error(`Failed to download file from ${url}: ${response.statusText}`)
+		}
+
+		const data = new Uint8Array(await response.arrayBuffer())
+
+		const { mkdir, writeFile } = getFsModule().promises
+
+		await mkdir(dirname(savePath), { recursive: true })
+		await writeFile(savePath, data)
+	} finally {
+		notifyDownloadProgress(undefined)
+	}
 }
 
 export async function getAssets(versionId: string) {

@@ -24,6 +24,8 @@ animated_java:
       name: Changelog
     open_about:
       name: About
+    open_font_browser:
+      name: Font Browser
     open_display_entity_config:
       name: Display Entity Config
     open_locator_config:
@@ -182,6 +184,22 @@ animated_java:
         message: Error Message Copied to Clipboard!
         description: Click to copy the error message to the clipboard.
       paragraph: 'Please report this error by joining our %s and creating a thread in the #animated-java-support channel, or by creating an issue on our {1}. Thank you!'
+
+    font_browser:
+      title: Font Browser
+      search: Search
+      search_description: 'Jump to a code point: U+E000, \ue000, a hex number, or the character itself'
+      loading: Loading font...
+      downloading: Downloading Minecraft %s assets... %s%
+      failed: This font could not be loaded.
+      empty: This font has no browsable characters.
+      count: '%s characters (Minecraft %s)'
+      scale: Scale
+      select_hint: Select a character to copy it.
+      copy_character: Copy Character
+      copy_escape: Copy Escape
+      copied_character: Character copied to clipboard!
+      copied_escape: Unicode escape copied to clipboard!
 
     entity_count_dialog:
       title: Entity Count

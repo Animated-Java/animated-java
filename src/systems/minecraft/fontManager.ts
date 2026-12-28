@@ -1,7 +1,18 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2020-2026 Titus Evans
+// This file is part of Animated Java, licensed under the GNU AGPL v3 or later.
+// See the LICENSE file in the repository root for the full text.
+
 import { UnicodeString, type StyledSegment, type TextComponentStyle } from 'book-and-quill'
 import MissingCharacter from '../../assets/missing_character.png'
 import { getPathFromResourceLocation } from '../../util/minecraftUtil'
-import { getAllJSONAssets, getJSONAsset, getPngAsset, getRawAsset } from './assetManager'
+import {
+	filterAssets,
+	getAllJSONAssets,
+	getJSONAsset,
+	getPngAsset,
+	getRawAsset,
+} from './assetManager'
 import { parseTrueTypeFont, type TrueTypeFontInfo } from './trueTypeFont'
 
 namespace MinecraftJson {
@@ -109,6 +120,9 @@ abstract class FontProvider {
 
 	abstract getChar(char: string): CachedChar | undefined
 
+	/** Every visible character this provider defines, without rasterizing any of them. */
+	abstract getCharacters(): string[]
+
 	/** Frees resources held outside the JS heap (registered fonts, GPU textures). */
 	dispose() {
 		// Most providers only hold JS-heap data.
@@ -117,7 +131,7 @@ abstract class FontProvider {
 	static async fromAssetPath(assetPath: string) {
 		if (!assetPath.endsWith('.json')) assetPath += '.json'
 		const providerJSON = (await getJSONAsset(
-			Project.animated_java.target_minecraft_version,
+			getFontVersion(),
 			assetPath
 		)) as MinecraftJson.FontProvider
 		switch (providerJSON.type) {
@@ -163,6 +177,10 @@ class ReferenceFontProvider extends FontProvider {
 		}
 		return cached
 	}
+
+	getCharacters() {
+		return this.reference.getCharacters()
+	}
 }
 
 class SpaceFontProvider extends FontProvider {
@@ -186,6 +204,10 @@ class SpaceFontProvider extends FontProvider {
 				width: this.advances[char],
 			}
 		}
+	}
+
+	getCharacters() {
+		return []
 	}
 }
 
@@ -224,10 +246,7 @@ class BitmapFontProvider extends FontProvider {
 
 	async load() {
 		if (this.loaded) return this
-		const dataUrl = await getPngAsset(
-			Project.animated_java.target_minecraft_version,
-			this.bitmapPath
-		)
+		const dataUrl = await getPngAsset(getFontVersion(), this.bitmapPath)
 		const texture = await new THREE.TextureLoader().loadAsync(dataUrl)
 		configureGlyphTexture(texture)
 
@@ -315,6 +334,15 @@ class BitmapFontProvider extends FontProvider {
 
 		return this.charCache.get(char)!
 	}
+
+	getCharacters() {
+		return this.chars
+			.flatMap(row => [...row])
+			.filter(char => {
+				const cached = this.getChar(char)
+				return cached?.type === 'bitmap' && cached.atlas !== MISSING_CHARACTER_TEXTURE
+			})
+	}
 }
 
 const GLYPH_ATLAS_SIZE = 512
@@ -388,6 +416,20 @@ class GlyphAtlas {
 	}
 }
 
+let fallbackVersion: string | undefined
+
+/** Sets the Minecraft version fonts load against when no Animated Java project is open. */
+export function setFallbackFontVersion(version: string) {
+	fallbackVersion = version
+}
+
+/** The Minecraft version fonts load against: the open project's target, else the fallback. */
+export function getFontVersion(): string {
+	const version = Project?.animated_java?.target_minecraft_version ?? fallbackVersion
+	if (!version) throw new Error('No Minecraft version to load fonts for')
+	return version
+}
+
 const isAtLeastVersion = (version: string, minimum: string) => !compareVersions(minimum, version)
 
 /**
@@ -436,7 +478,7 @@ class TrueTypeFontProvider extends FontProvider {
 
 	async load() {
 		if (this.loaded) return this
-		const version = Project.animated_java.target_minecraft_version
+		const version = getFontVersion()
 		// A copy in its own ArrayBuffer: FontFace takes the whole buffer, not the view.
 		const data = new Uint8Array(await getRawAsset(version, this.filePath))
 		const info = parseTrueTypeFont(data)
@@ -490,6 +532,18 @@ class TrueTypeFontProvider extends FontProvider {
 		const result = covered ? this.rasterize(char) : null
 		this.charCache.set(char, result)
 		return result ?? undefined
+	}
+
+	getCharacters() {
+		if (!this.info) return []
+		return [...this.info.codePoints]
+			.filter(
+				codePoint =>
+					!this.skip.has(codePoint) &&
+					(this.rasterizer === 'freetype' || codePoint <= 0xffff)
+			)
+			.map(codePoint => String.fromCodePoint(codePoint))
+			.filter(char => !/[\p{White_Space}\p{C}]/u.test(char))
 	}
 
 	private rasterize(char: string): CachedChar {
@@ -571,7 +625,7 @@ export class MinecraftFont {
 	static async getById(id: string) {
 		// Fonts load against one Minecraft version's assets (and, for ttf, its
 		// rasterizer), so a target version change invalidates every loaded font.
-		const version = Project.animated_java.target_minecraft_version
+		const version = getFontVersion()
 		if (version !== MinecraftFont.loadedVersion) {
 			clearFontCache()
 			MinecraftFont.loadedVersion = version
@@ -614,7 +668,7 @@ export class MinecraftFont {
 		let fontJSONs: MinecraftJson.Font[]
 		try {
 			fontJSONs = (await getAllJSONAssets(
-				Project.animated_java.target_minecraft_version,
+				getFontVersion(),
 				this.assetPath
 			)) as MinecraftJson.Font[]
 		} catch (error) {
@@ -682,6 +736,12 @@ export class MinecraftFont {
 		return createMissingCharacter()
 	}
 
+	/** Every visible character the font defines, in code point order. */
+	getCharacters(): string[] {
+		const chars = new Set(this.providers.flatMap(provider => provider.getCharacters()))
+		return [...chars].sort((a, b) => a.codePointAt(0)! - b.codePointAt(0)!)
+	}
+
 	/** Advance of one code point, matching Minecraft's `StringSplitter` width
 	 * provider (glyph advance + bold pixel). `style.font` must already be loaded
 	 * (see {@link preloadReferencedFonts}). */
@@ -698,6 +758,53 @@ export class MinecraftFont {
 		}
 		return this
 	}
+}
+
+/** Ids of every font defined by the vanilla assets or a preview pack, `minecraft:default` first. */
+export async function listFontIds(): Promise<string[]> {
+	const paths = await filterAssets(getFontVersion(), path =>
+		/^assets\/[^/]+\/font\/.+\.json$/.test(path)
+	)
+	return paths
+		.map(path => /^assets\/([^/]+)\/font\/(.+)\.json$/.exec(path)!)
+		.filter(([, , name]) => !name.startsWith('include/'))
+		.map(([, namespace, name]) => `${namespace}:${name}`)
+		.sort((a, b) => {
+			if (a === 'minecraft:default') return -1
+			if (b === 'minecraft:default') return 1
+			return a.localeCompare(b)
+		})
+}
+
+/**
+ * Draws a bitmap glyph at its native resolution, or returns undefined for a
+ * space. Grayscale (ttf) glyphs come out white, like Minecraft's default text.
+ */
+export function drawGlyph(char: CachedChar): HTMLCanvasElement | undefined {
+	if (char.type !== 'bitmap') return
+	const { atlas, bitmapUV } = char
+	const { x, y, width, height } = bitmapUV
+	const canvas = document.createElement('canvas')
+	canvas.width = width
+	canvas.height = height
+	const ctx = canvas.getContext('2d')!
+
+	if (atlas instanceof THREE.DataTexture) {
+		// Atlas pages are stored bottom-up with the coverage in every channel.
+		const { data, width: size } = atlas.image
+		const output = ctx.createImageData(width, height)
+		for (let row = 0; row < height; row++) {
+			const sourceRow = (size - 1 - (y + row)) * size
+			for (let col = 0; col < width; col++) {
+				const alpha = data[(sourceRow + x + col) * 4 + 3]
+				output.data.set([255, 255, 255, alpha], (row * width + col) * 4)
+			}
+		}
+		ctx.putImageData(output, 0, 0)
+	} else {
+		ctx.drawImage(atlas.image as CanvasImageSource, x, y, width, height, 0, 0, width, height)
+	}
+	return canvas
 }
 
 /**
