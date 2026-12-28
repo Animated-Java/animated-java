@@ -104,7 +104,7 @@ See the LICENSE file in the repository root for the full text.
 <script lang="ts">
 	let selectedKeyframe = $state<_Keyframe | undefined>()
 	let easingType = $state('linear')
-	let easingMode: string | undefined = $state()
+	let easingMode = $state('inout')
 	let easingArg: number | undefined = $state()
 	let easingFunction = $derived(getEasingFunctionName(easingType, easingMode))
 
@@ -112,13 +112,13 @@ See the LICENSE file in the repository root for the full text.
 		selectedKeyframe = Timeline.selected.at(0)
 		if (!selectedKeyframe) {
 			easingType = 'linear'
-			easingMode = undefined
+			easingMode = 'inout'
 			easingArg = undefined
 			return
 		}
 		const { type, mode, arg } = getKeyframeEasing(selectedKeyframe)
 		easingType = type
-		easingMode = mode
+		easingMode = mode ?? 'inout'
 		easingArg = arg ?? getEasingArgDefault(getEasingFunctionName(type, mode))
 	}
 
@@ -186,7 +186,7 @@ See the LICENSE file in the repository root for the full text.
 				</div>
 			{/key}
 		</div>
-		{#if selectedKeyframe.easing !== 'linear'}
+		{#if easingType !== 'linear'}
 			<div class="bar flex bar-flex-fix">
 				<label
 					for="easing_mode_input"
@@ -263,6 +263,8 @@ See the LICENSE file in the repository root for the full text.
 		flex-wrap: wrap;
 		grid-gap: 2px;
 		margin-left: 2px;
+		flex: 1;
+		min-width: 0;
 	}
 
 	.easing-type {
@@ -288,11 +290,13 @@ See the LICENSE file in the repository root for the full text.
 		background-color: var(--color-elevated);
 		padding-left: 8px;
 		align-content: center;
+		flex-shrink: 0;
 	}
 
 	.bar-flex-fix {
 		display: flex;
 		margin-top: 2px;
+		height: auto;
 		min-height: 32px;
 	}
 </style>
