@@ -48,6 +48,7 @@ import {
 	openCollection,
 	saveCollectionProject,
 } from './formats/collection'
+import * as paletteSetFormat from './formats/paletteSet'
 import { exportAll } from './interface/animatedJavaBarItem'
 import { Interaction } from './outliner/interaction'
 import { TextDisplay } from './outliner/textDisplay'
@@ -99,6 +100,7 @@ const AnimatedJavaApi = {
 	Variant,
 	textureSlots,
 	palettes,
+	paletteSetFormat,
 	animationPreview,
 	openExportProgressDialog,
 	debugExportProgressDialog,

@@ -14,10 +14,34 @@ import './mods'
 import './paint'
 import './palettePanel'
 import './permutationPanel/permutationPanel'
+import './stripTextures'
 
 export { buildAtlasSource, getPaletteId, getSpriteId, supportsSeparator } from './atlas'
+export { exportSetToPack } from './exportPack'
+export { importPackSource, type IPackImport } from './importPack'
+export { PackExportError } from './packFiles'
+export {
+	compilePaletteFile,
+	getFileSet,
+	PaletteProjectError,
+	populateFromPaletteFile,
+} from './paletteFile'
+export { buildProjectSetSource } from './projectSource'
+export {
+	isValidAtlasName,
+	isValidNamespace,
+	PALETTE_SET_EXTENSION,
+	PALETTE_SET_FORMAT_ID,
+	PaletteFileParseError,
+	parsePaletteFile,
+	serializePaletteFile,
+	type IPaletteFile,
+	type IPaletteFileSettings,
+} from './setFile'
 export { checkPaletteSet, type IPaletteIssue } from './checks'
+export { findPackSources, readAtlasFile, type IFoundSource } from './packSources'
 export { findPaletteExportErrors } from './exportChecks'
+export { getUsableAtlases } from './host'
 export { loadStripIntoPalette, savePaletteToSet } from './palettePanel'
 export {
 	clearPalettePreviewCache,

@@ -35,7 +35,7 @@ function drawPixels(source: CanvasImageSource, width: number, height: number): I
 	return { width, height, data: ctx.getImageData(0, 0, width, height).data }
 }
 
-async function decodePng(bytes: Uint8Array): Promise<IPixels | undefined> {
+export async function decodePng(bytes: Uint8Array): Promise<IPixels | undefined> {
 	try {
 		const bitmap = await createImageBitmap(new Blob([bytes.slice()], { type: 'image/png' }))
 		return drawPixels(bitmap, bitmap.width, bitmap.height)
@@ -86,11 +86,15 @@ export async function savePackImages(
 	for (const assetPath of new Set(assetPaths)) {
 		const bytes = await readDiskFile(PathModule.join(packRoot, assetPath))
 		if (!bytes) continue
-		let binary = ''
-		for (const byte of bytes) binary += String.fromCharCode(byte)
-		images[assetPath] = 'data:image/png;base64,' + btoa(binary)
+		images[assetPath] = pngToDataURL(bytes)
 	}
 	return images
+}
+
+export function pngToDataURL(bytes: Uint8Array): string {
+	let binary = ''
+	for (const byte of bytes) binary += String.fromCharCode(byte)
+	return 'data:image/png;base64,' + btoa(binary)
 }
 
 /** The folder holding a reference set's atlas file's `assets/`, if it came from a file on disk. */
@@ -286,10 +290,11 @@ export async function drawRecolorCanvases(
 		const image = new ImageData(new Uint8ClampedArray(recolored.data), width, height)
 		texture.ctx.putImageData(image, 0, 0)
 		// Blockbench's texture materials draw from the texture's canvas through `map`.
-		const material = texture.getOwnMaterial() as THREE.ShaderMaterial & {
-			map: THREE.Texture
-		}
-		material.map.needsUpdate = true
+		// Image editor formats have no materials.
+		const material = texture.getOwnMaterial() as
+			| (THREE.ShaderMaterial & { map: THREE.Texture })
+			| undefined
+		if (material?.map) material.map.needsUpdate = true
 	}
 }
 

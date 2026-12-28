@@ -1,10 +1,14 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2020-2026 Titus Evans
+// This file is part of Animated Java, licensed under the GNU AGPL v3 or later.
+// See the LICENSE file in the repository root for the full text.
+
 import {
 	buildAtlasSource,
+	buildProjectSetSource,
 	encodeColorsAsPng,
 	getGeneratedSource,
-	getPaletteId,
 	isReferenceSet,
-	type IPaletteStrip,
 	type PaletteSet,
 } from '../../palettes'
 import { makeUniqueName } from '../../util/uniqueName'
@@ -82,28 +86,20 @@ export function buildPaletteExport(rig: IRenderedRig, textureExportFolder: strin
 		)
 		folderNames.push(folderName)
 
-		const stripId = (strip: IPaletteStrip, fileName: string) => {
-			if (strip.id) return strip.id
-			const path = `${palettes.path}/${folderName}/${fileName}`
-			result.files.set(
-				`${palettes.folder}/${folderName}/${fileName}.png`,
-				Buffer.from(encodeColorsAsPng(strip.colors ?? []))
-			)
-			return getPaletteId(palettes.namespace, path, version)
-		}
-
 		const baseIds = bases.map(uuid => {
 			const texture = Texture.all.find(t => t.uuid === uuid)!
 			return getTextureResourceLocation(texture, rig).resourceLocation
 		})
-		const source = buildAtlasSource({
-			bases: baseIds,
-			separator: data.separator,
-			key: stripId(data.key, 'key'),
-			permutations: Object.fromEntries(
-				data.permutations.map(p => [p.suffix, stripId(p.strip, `palettes/${p.suffix}`)])
-			),
+		const { source, strips } = buildProjectSetSource({
+			data,
+			baseIds,
+			version,
+			namespace: palettes.namespace,
+			folder: `${palettes.path}/${folderName}`,
 		})
+		for (const strip of strips) {
+			result.files.set(strip.assetPath, Buffer.from(encodeColorsAsPng(strip.colors)))
+		}
 		;(result.written[PROJECT_SET_ATLAS] ??= []).push(source as TextureAtlasEntry)
 	}
 

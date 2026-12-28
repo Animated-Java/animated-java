@@ -11,7 +11,7 @@ import {
 } from 'blockbench-patch-manager'
 import { openPaletteSetDialog } from './dialogs/paletteSet/paletteSet'
 import { openReferencePickerDialog } from './dialogs/referencePicker/referencePicker'
-import { isEnabled, isEnabledFor, translate } from './host'
+import { canManageSets, isEnabled, isEnabledFor, translate } from './host'
 import { decorateSetGroups } from './panel'
 import { clearPalettePreviewCache, regenerateAllSets } from './preview'
 import {
@@ -37,6 +37,7 @@ registerPatch({
 		const properties = [
 			new Property(TextureGroup, 'object', 'palette_set'),
 			new Property(Texture, 'object', 'palette_generated'),
+			new Property(Texture, 'object', 'palette_strip'),
 		]
 		return { properties }
 	},
@@ -54,7 +55,7 @@ export const CREATE_PALETTE_SET_ACTION = registerDeletableHandlerPatch({
 			description: translate('action.create.description'),
 			icon: 'palette',
 			category: 'textures',
-			condition: () => isEnabled(),
+			condition: canManageSets,
 			click() {
 				const bases = Texture.all.filter(
 					t =>
@@ -80,7 +81,7 @@ export const REFERENCE_PALETTE_SET_ACTION = registerDeletableHandlerPatch({
 			description: translate('action.reference.description'),
 			icon: 'colorize',
 			category: 'textures',
-			condition: () => isEnabled(),
+			condition: canManageSets,
 			click: () => openReferencePickerDialog(),
 		})
 	},

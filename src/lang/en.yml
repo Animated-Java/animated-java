@@ -1341,6 +1341,46 @@ animated_java:
       edit_set: Permutation Set Properties
       delete_set: Delete Permutation Set
       select_base: Select Base Texture
+    file:
+      file_type: Permutation Set
+      format_description: Edit a Permutation Set on its own, and import it from or export it to a resource pack.
+      strips_group: Palettes
+      key_not_paintable: The key can't be painted, since the base textures are drawn in its colors. Change it in the set's properties.
+      error:
+        title: Permutation Set Error
+        no_set: This file's Permutation Set was deleted, so there is nothing to save.
+        referenced_strip: Every palette in a Permutation Set file has to be stored in the set, not point at a pack.
+      settings:
+        title: Permutation Set Settings
+        target_minecraft_version: Target Minecraft Version
+        atlas: Atlas
+        atlas_description: The atlas the set's source is added to when exporting, like blocks or armor_trims. Item models and Animated Java rigs can only use blocks and items.
+        atlas_invalid: The atlas can only use lowercase letters, numbers and _ . -
+        namespace: Namespace
+        namespace_description: The namespace of the base textures and palettes.
+        namespace_invalid: The namespace can only use lowercase letters, numbers and _ . -
+        resource_pack: Resource Pack
+        resource_pack_description: The pack folder exports go to. Asked for on the first export if empty.
+      export:
+        name: Export Permutation Set to Resource Pack
+        pick_pack: Pick a Resource Pack Folder
+        done: Exported %s files
+      import:
+        name: Import Permutation Set from Resource Pack
+        title: Import Permutation Sets
+        atlas_file_type: Atlas File
+        pick_sources: 'Pick the sets to open, each in its own tab:'
+        source: '%s: %s (%s bases, %s palettes)'
+        nothing_selected: Pick at least one set.
+        no_sources: This atlas has no paletted_permutations sources.
+        warnings: Some Images Were Left Out
+        key_unreadable: The palette key "%s" couldn't be read from the pack or vanilla.
+        other_namespace: '%s was left out, since the set uses the "%s" namespace.'
+        missing_image: '%s was left out, since its image couldn''t be found.'
+        error:
+          unreadable: That file isn't a readable atlas.
+          not_an_atlas: Pick a file inside assets/<namespace>/atlases/.
+          unusable_atlas: Item models can't use the "%s" atlas.
     paint_reference: This texture is from a resource pack and can't be painted.
     paint_off_palette: "%s isn't in this palette, so it won't recolor."
     permutation_panel:

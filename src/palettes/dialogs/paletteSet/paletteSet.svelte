@@ -20,6 +20,7 @@ See the LICENSE file in the repository root for the full text.
 	} from '../../preview'
 	import { colorsFromPixels, extractKey, mergeKey, type PaletteColors } from '../../recolor'
 	import { getBaseLabel, isPaletteTexture } from '../../sets'
+	import { isStripTexture } from '../../stripTextures'
 	import type { IPalettePermutation, IPaletteSetData, IPaletteStrip } from '../../types'
 
 	/** Whether previews show recolors or plain bases, remembered between opens of the dialog. */
@@ -190,7 +191,11 @@ See the LICENSE file in the repository root for the full text.
 
 	function openAddBaseMenu(event: MouseEvent) {
 		const available = Texture.all.filter(
-			t => !isPaletteTexture(t) && !t.is_texture_slot && !data.bases.includes(t.uuid)
+			t =>
+				!isPaletteTexture(t) &&
+				!isStripTexture(t) &&
+				!t.is_texture_slot &&
+				!data.bases.includes(t.uuid)
 		)
 		if (!available.length) {
 			Blockbench.showQuickMessage(translate('dialog.set.no_more_bases'))

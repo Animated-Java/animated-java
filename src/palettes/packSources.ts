@@ -1,4 +1,9 @@
-import { getUsableAtlases, readDiskFile, readPackAtlases } from './host'
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2020-2026 Titus Evans
+// This file is part of Animated Java, licensed under the GNU AGPL v3 or later.
+// See the LICENSE file in the repository root for the full text.
+
+import { getTargetVersion, getUsableAtlases, readDiskFile, readPackAtlases } from './host'
 import type { IPalettedPermutationsSource } from './types'
 
 export interface IFoundSource {
@@ -40,13 +45,21 @@ export type AtlasFileResult =
 
 /**
  * Reads the `paletted_permutations` sources from an atlas file on disk, like
- * `<pack>/assets/minecraft/atlases/blocks.json`. Only atlases item models can use are accepted.
+ * `<pack>/assets/minecraft/atlases/blocks.json`.
+ * @param onlyUsable Only accept atlases item models can use on `version`. Turn off for sets that
+ * aren't used by a rig.
  */
-export async function readAtlasFile(file: string): Promise<AtlasFileResult> {
+export async function readAtlasFile(
+	file: string,
+	version = getTargetVersion(),
+	onlyUsable = true
+): Promise<AtlasFileResult> {
 	const match = /[\\/]assets[\\/]minecraft[\\/]atlases[\\/]([^\\/]+)\.json$/.exec(file)
 	if (!match) return { ok: false, error: 'not_an_atlas' }
 	const atlas = match[1]
-	if (!getUsableAtlases().includes(atlas)) return { ok: false, error: 'unusable_atlas', atlas }
+	if (onlyUsable && !getUsableAtlases(version).includes(atlas)) {
+		return { ok: false, error: 'unusable_atlas', atlas }
+	}
 
 	const bytes = await readDiskFile(file)
 	let json: { sources?: unknown[] } | undefined

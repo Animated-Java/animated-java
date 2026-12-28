@@ -13,6 +13,7 @@ pure-logic modules that don't touch host globals.
 - `unit/minecraftUtil.test.ts` — resource-location / data-pack / resource-pack path parsing, `toSmallCaps`, `sanitizeStorageKey`, `resolveBlockstateValueType`
 - `unit/fileUtil.test.ts` — path normalisation, env-var expansion, `swapPathRoot`, tag-path detection
 - `unit/collectionFile.test.ts` — `.bpcollection` parsing/validation, member and pack path resolution relative to the collection
+- `unit/paletteSetFile.test.ts` — `.ajpalette` parsing/serializing, atlas source merging, pack export file lists, set names from key ids
 - `unit/trueTypeFont.test.ts` — TrueType/OpenType parsing for the `ttf` font provider: cmap formats 4 and 12, outline format (glyf vs CFF), metrics, malformed-file errors
 
 `unit/setup.ts` binds the `PathModule` global to `node:path`; `unit/__stubs__/`
@@ -42,6 +43,7 @@ can reach them: `renderRig`, `renderProjectAnimations`, `hashRig`,
 - `blueprint-fixtures-load.test.ts` — every committed sample project (`test_blueprints/`, `test_ajmodels/`, incl. a `1.4` `.ajmodel`) migrates through the DFU chain and loads
 - `blueprint-texture-groups.test.ts` — regression for #407 (texture groups)
 - `texture-name-sanitizer.test.ts` — regression for #337 (texture name rules)
+- `palette-set-file.test.ts` — `.ajpalette` tabs: import from a pack's atlas, paint-to-edit palette textures (with undo, key painting refused), save/reopen, export into a pack that keeps its other atlas sources, broken atlas left untouched
 
 **Export pipeline**
 
